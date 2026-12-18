@@ -50,8 +50,8 @@ function makeCustomerStatement(journey:Journey,requestCode:string,customer:Recor
 
   if (customer.email || label(answers.email)) lines.push(`• Email: ${customer.email || label(answers.email)}`);
   if (customer.pinCode || label(answers.pinCode)) lines.push(`• PIN Code: ${customer.pinCode || label(answers.pinCode)}`);
-  lines.push(`• Service: ${answers.servicePreference ? statementAnswer(answers.servicePreference) : "Door-to-door pickup, workshop repair, and return"}`);
-  if (customer.address || label(answers.address)) lines.push(`• Pickup Address: ${customer.address || label(answers.address)}`);
+  lines.push(`• Service: ${answers.servicePreference ? statementAnswer(answers.servicePreference) : "Repair at my doorstep"}`);
+  if (customer.address || label(answers.address)) lines.push(`• Service Address: ${customer.address || label(answers.address)}`);
   if (answers.street) lines.push(`• Street / Area: ${statementAnswer(answers.street)}`);
   if (answers.landmark) lines.push(`• Landmark: ${statementAnswer(answers.landmark)}`);
   if (customer.city || label(answers.city)) lines.push(`• City: ${customer.city || label(answers.city)}`);
@@ -117,7 +117,7 @@ export function createQuestionnairePostHandler(journey: Journey) {
       for(const file of files){const bytes=new Uint8Array(await file.slice(0,16).arrayBuffer());if(!matchesMediaType(file.type,bytes))return NextResponse.json({error:"An attachment does not match its declared image or video type."},{status:415});}
       const customer=readCustomer(original);
       if(customer.fullName.length<2||!/^[0-9]{10}$/.test(customer.mobile)||!/^[0-9]{6}$/.test(customer.pinCode)) return NextResponse.json({error:"Enter your name, 10-digit mobile number, and 6-digit PIN code."},{status:400});
-      if(!customer.address||!customer.city) return NextResponse.json({error:"Enter the pickup and return address and city."},{status:400});
+      if(!customer.address||!customer.city) return NextResponse.json({error:"Enter the service address and city."},{status:400});
       if(user?.email) customer.email=user.email;
       const supabase=createSupabaseServerClient();
       const idempotencyKey=typeof payload.idempotencyKey==="string"&&payload.idempotencyKey.length<=160?payload.idempotencyKey:null;
